@@ -1,0 +1,45 @@
+
+services:
+  dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      # Mounts the project folder to '/workspace'
+      # in devcontainer.json we have specified workspaceFolder=/workspace
+      - ..:/workspace:cached
+      # Mount named volume to uv's cache so that user's packages persist
+      # between docker sessions.
+      - uv-cache:/home/ubuntu/.cache/uv:cached
+      # Uncomment when required:
+      # Map through your X11 display's unix socket. Useful for GUI applications (eg matplotlib).
+      # Note that this may not work if your docker is installed via snap. This is due to snap's
+      # confinement policies. If you are using snap, consider removing snap's docker and installing
+      # docker via apt instead.
+      # - /tmp/.X11-unix/:/tmp/.X11-unix/
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/xo_game
+      # Uncomment DISPLAY and MPLBACKEND when using matplotlib with X11 forwarding.
+      # Be sure to bind the X11 socket above.
+      # DISPLAY: $DISPLAY
+      # Set the matplotlib backend to TkAgg for compatibility with X11.
+      # MPLBACKEND: "TkAgg"
+    depends_on:
+      - db
+    command: /bin/sh -c "while sleep 1000; do :; done"
+
+  db:
+    image: postgres:15
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: xo_game
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+volumes:
+  uv-cache:
+  postgres-data:
